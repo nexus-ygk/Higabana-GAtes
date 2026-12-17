@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Higanbana Gates v1.0.0</title>
+<meta name="description" content="Higanbana Gates: a free 5v5 browser MOBA by w8eyzzz. Three lanes, jungle, towers and a Heart Shrine to destroy. Seven original champions, bots on Easy, Normal or Hard, and peer-to-peer online play.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eee;user-select:none}
+canvas#c{position:fixed;inset:0;display:block}canvas#ov{position:fixed;inset:0;pointer-events:none}
+.dim{color:#9aa}.bad{color:#ff6070}.good{color:#7fd0ff}
+.pbtn{background:linear-gradient(#3a1418,#22090c);border:1px solid #c8a050;color:#f4e6c0;padding:9px 18px;border-radius:3px;cursor:pointer;font:600 14px system-ui;letter-spacing:.5px}
+.pbtn:hover{background:linear-gradient(#5a1a20,#300c10);border-color:#ffd070}.pbtn.big{font-size:17px;padding:12px 26px}.pbtn.sm{padding:4px 10px;font-size:12px}
+.tog{background:#1a1d26;border:1px solid #444b5c;color:#ccd;padding:4px 9px;margin:2px;border-radius:3px;cursor:pointer;font-size:12px}.tog.on{background:#5a1a20;border-color:#ffd070;color:#fff}.tog:disabled{opacity:.5}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.set>span:first-child{min-width:150px;color:#bbc}.set .wrap{display:flex;flex-wrap:wrap}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
+#menu{flex-direction:column;background:radial-gradient(ellipse at 50% 120%,rgba(120,10,20,.35),rgba(0,0,0,.2) 60%)}
+#menu h1{font:700 64px/1 "Hiragino Mincho ProN","Yu Mincho",Georgia,serif;margin:0;color:#f4e6c0;text-shadow:0 0 30px rgba(200,30,40,.8),0 3px 0 #300;letter-spacing:3px}
+#menu .sub{color:#d8b878;margin:8px 0 26px;letter-spacing:4px;text-transform:uppercase;font-size:13px}
+#menu .mb{display:flex;flex-direction:column;gap:9px;width:280px}#menu .mb .pbtn{width:100%}
+#menuStats{margin-top:16px;color:#aab;font-size:12px}#verTag{position:fixed;right:10px;bottom:8px;color:#667;font-size:11px}
+.panel{background:rgba(10,12,20,.94);border:1px solid #6a5530;border-radius:4px;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#menuSet,#how{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(620px,94vw);max-height:90vh;overflow:auto;z-index:20}
+#how table{border-collapse:collapse;width:100%}#how td{padding:3px 8px;border-bottom:1px solid #2a2a35}#how td:first-child{color:#ffd070;white-space:nowrap}
+#select{align-items:stretch;justify-content:flex-start}
+#selBody{display:flex;width:100%;height:100%}
+.selL{width:min(560px,52vw);padding:22px;background:rgba(8,10,16,.9);overflow:auto;border-right:1px solid #5a4528}
+.selR{position:absolute;right:0;top:0;bottom:0;width:min(470px,40vw);padding:22px;background:linear-gradient(90deg,rgba(8,10,16,0),rgba(8,10,16,.92) 12%);overflow:auto}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.ccard{background:#141822;border:1px solid #333a4a;border-radius:4px;cursor:pointer;text-align:center;padding:4px 2px 6px}.ccard img{width:100%;aspect-ratio:1;display:block;border-radius:3px;background:#0a0c12}
+.ccard b{display:block;font-size:13px}.ccard span{font-size:11px;color:#9aa}.ccard.on{border-color:#ffd070;box-shadow:0 0 12px rgba(255,200,80,.5)}.ccard:hover{border-color:#aa8a50}
+.chead{display:flex;gap:12px;align-items:center;margin-bottom:10px}.chead img{width:88px;height:88px;border:1px solid #c8a050;border-radius:4px}.chead h2{margin:0}
+.arow{display:flex;gap:10px;margin:9px 0;font-size:13px}.arow img{width:44px;height:44px;border:1px solid #555;border-radius:3px;flex:none}
+.btns{margin-top:14px;display:flex;gap:10px}
+/* HUD */
+#hud{position:fixed;inset:0;display:none;pointer-events:none}#hud>*{pointer-events:auto}
+#bottom{position:fixed;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;background:linear-gradient(#141824,#0a0c12);border:1px solid #6a5530;border-bottom:none;border-radius:6px 6px 0 0;padding:8px 12px 8px}
+#port{position:relative;width:84px;height:84px}#hudPortrait{width:84px;height:84px;border:2px solid #c8a050;border-radius:50%;background-size:cover;background-position:center;background-color:#111}
+#hudLvl{position:absolute;right:-4px;bottom:-2px;background:#111;border:1px solid #c8a050;border-radius:50%;width:26px;height:26px;text-align:center;line-height:24px;font-weight:700;color:#ffe9b0}
+#xpBar{position:absolute;left:-8px;top:6px;width:5px;height:72px;background:#222;border-radius:3px;overflow:hidden;display:flex;align-items:flex-end}#xpFill{width:100%;background:#a060ff}
+#mid{display:flex;flex-direction:column;gap:5px}
+#hudAbils{display:flex;gap:5px;align-items:flex-end}
+.abil{position:relative;width:54px;height:54px;border:1px solid #8a7040;border-radius:4px;overflow:visible;background:#111}.abil img{width:100%;height:100%;display:block;border-radius:3px}
+.abil.passive{width:38px;height:38px}.abil.locked img{filter:grayscale(1) brightness(.4)}.abil.nomana img{filter:hue-rotate(200deg) saturate(.6) brightness(.6)}
+.abil .cd,.sum .cd,.item .cd{position:absolute;inset:0;border-radius:3px;display:flex;align-items:center;justify-content:center;font:700 17px system-ui;color:#fff;text-shadow:0 0 3px #000}
+.key{position:absolute;left:2px;top:0;font:700 11px system-ui;color:#fff;text-shadow:0 0 3px #000}.cost{position:absolute;right:2px;bottom:0;font:600 10px system-ui;color:#8cf;text-shadow:0 0 3px #000}
+.pips{position:absolute;left:0;right:0;bottom:-6px;display:flex;justify-content:center;gap:2px}.pips i{width:7px;height:4px;background:#333;border:1px solid #000}.pips i.on{background:#ffd040}
+.lvlup{position:absolute;left:50%;top:-22px;transform:translateX(-50%);display:none;width:22px;height:18px;padding:0;background:#ffd040;color:#000;border:none;border-radius:3px;font-weight:800;cursor:pointer;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 10px #ffd040}}
+#hudSums{display:flex;flex-direction:column;gap:4px}.sum{position:relative;width:30px;height:30px;border:1px solid #8a7040;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#111;font-size:15px}
+.sum .key{color:#fff}
+#bars{width:330px}.bar{position:relative;height:15px;background:#200;border:1px solid #000;margin-top:3px;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%}.bar span{position:absolute;inset:0;text-align:center;font:600 11px/15px system-ui;text-shadow:0 0 3px #000}
+#hpFill{background:linear-gradient(#5adc6a,#2a8a3a)}#mpFill{background:linear-gradient(#4aa0ff,#2050a0)}#mpBar{background:#001020}
+#hudStats{display:grid;grid-template-columns:repeat(4,auto);gap:1px 10px;font:12px system-ui;color:#ccd;padding:2px 6px;background:#0a0c12;border:1px solid #333;border-radius:3px}
+#right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#hudItems{display:grid;grid-template-columns:repeat(4,38px);gap:4px}.item{position:relative;width:38px;height:38px;border:1px solid #555;border-radius:3px;background:#0c0e14 center/cover;cursor:pointer}.item.ward{background:#2a2410;border-color:#c8a050}.item.ward.empty{opacity:.5}.item.sel{outline:2px solid #ffd040}
+.item .n{position:absolute;right:2px;bottom:0;font:700 11px system-ui;text-shadow:0 0 3px #000}
+#hudGold{font:700 16px system-ui;color:#ffd040}#hudGold:before{content:"● ";color:#c8a030}
+#hudBuffs{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}.buff{background:rgba(0,0,0,.65);border:1px solid #6a5530;border-radius:3px;padding:1px 6px;font-size:11px}
+#top{position:fixed;top:0;right:0;display:flex;gap:16px;align-items:center;background:rgba(8,10,16,.85);border:1px solid #4a3e28;border-top:none;border-right:none;border-radius:0 0 0 6px;padding:5px 12px;font-size:13px}
+#topTime{font-weight:700;color:#ffe9b0}
+#minimap{position:fixed;right:6px;bottom:6px;width:230px;height:230px;border:2px solid #6a5530;border-radius:3px;cursor:pointer;image-rendering:auto}
+#killfeed{position:fixed;right:8px;top:40px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none}.kf{background:rgba(0,0,0,.65);padding:2px 8px;border-radius:3px;font-size:13px}.kf .x{color:#f66}
+#announce{position:fixed;left:50%;top:14%;transform:translateX(-50%) scale(.9);font:700 30px "Hiragino Mincho ProN","Yu Mincho",Georgia,serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-shadow:0 2px 8px #000,0 0 20px rgba(0,0,0,.7);white-space:nowrap}
+#announce.show{opacity:1;transform:translateX(-50%) scale(1)}#announce.good{color:#8cc8ff}#announce.bad{color:#ff7080}#announce.neutral{color:#e0c0ff}#announce.win{color:#ffe070;font-size:44px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(0,0,0,.75);border:1px solid #c8a050;padding:5px 14px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
+#deathBox{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(40,0,0,.7);border:1px solid #a03030;padding:10px 22px;border-radius:4px;font-size:18px;display:none;pointer-events:none}
+#score{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:none}.sb{background:rgba(8,10,16,.93);border:1px solid #6a5530;padding:12px 18px;border-radius:4px;min-width:640px}
+.sb h3{margin:6px 0 4px}table{border-collapse:collapse;width:100%}th{color:#aa9;font-weight:500;text-align:left;font-size:12px;padding:2px 6px}td{padding:3px 6px;border-top:1px solid #222;font-size:13px}
+.pi{width:24px;height:24px;vertical-align:middle;border-radius:50%;border:1px solid #666}.its img,.its i{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:2px;border-radius:2px;background:#1a1a20}.meRow{background:rgba(255,210,80,.1)}
+#shop{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);width:min(860px,96vw);max-height:78vh;overflow:auto;display:none;z-index:10}
+.shopTop{display:flex;align-items:center;gap:12px;margin-bottom:8px}.shopTop #shopGold{color:#ffd040;font-weight:700}.shopTop .pbtn{margin-left:auto}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px}.sitem{display:flex;gap:7px;align-items:center;background:#141822;border:1px solid #333a4a;border-radius:3px;padding:4px;cursor:pointer;font-size:12px}.sitem:hover{border-color:#c8a050}.sitem img{width:34px;height:34px}.sitem.poor{opacity:.55}.sitem .price{display:block;color:#ffd040}
+.rec{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}.rec .sitem{width:160px}
+#shop h4{margin:10px 0 5px;color:#d8b878}#shopInfo{margin-top:10px;background:#0c0e14;border:1px solid #333;padding:8px;border-radius:3px;min-height:30px}
+#pause{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);display:none;z-index:15}
+#tip{position:fixed;display:none;width:320px;background:rgba(6,8,14,.97);border:1px solid #c8a050;padding:8px 10px;border-radius:4px;font-size:12.5px;z-index:30;pointer-events:none}
+#specBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);display:none;gap:6px;align-items:center;background:rgba(8,10,16,.85);padding:4px 10px;border:1px solid #4a3e28;border-radius:4px}
+#end{background:rgba(0,0,0,.55)}#end .panel{width:min(980px,96vw);max-height:92vh;overflow:auto}#end h1{font:700 52px Georgia,serif;margin:0;text-align:center}
+.eb td{font-size:13px}
+#mp .panel{width:min(760px,96vw);max-height:92vh;overflow:auto}.mpcols{display:flex;gap:20px}.mpcols>div{flex:1}.mpcode b{font-size:26px;letter-spacing:4px;color:#ffd070}.mplink{font-size:12px;color:#9aa;margin:4px 0 10px;user-select:text}.mpnote{margin-top:12px;font-size:12px;color:#99a}#mpStatus{margin:8px 0;color:#cfe}#mpStatus.bad{color:#ff7080}
+input[type=text],input:not([type]){background:#0c0e14;border:1px solid #555;color:#eee;padding:6px 8px;border-radius:3px}
+.nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;font:16px/1.5 system-ui;background:#000;z-index:99999}
+@media (max-height:760px){#minimap{width:190px;height:190px}#bottom{transform:translateX(-50%) scale(.88);transform-origin:bottom center}}
+</style></head><body>
+<noscript><p style="color:#fff;font:16px system-ui;padding:24px">Higanbana Gates needs JavaScript turned on.</p></noscript>
+<canvas id="c"></canvas><canvas id="ov"></canvas>
+<div id="menu" class="screen">
+  <h1>彼岸花 Higanbana Gates</h1><div class="sub">a 5v5 browser MOBA · three lanes · seven champions</div>
+  <div class="mb"><button class="pbtn big" id="mPlay">Play vs bots</button><button class="pbtn" id="mMulti">Multiplayer (online)</button><button class="pbtn" id="mSpec">Watch a bot match</button><button class="pbtn" id="mSettings">Settings</button><button class="pbtn" id="mHow">How to play</button></div>
+  <div id="menuStats"></div>
+</div>
+<div id="menuSet" class="panel"><h3 style="margin-top:0">Settings</h3><div id="menuSetBody"></div><button class="pbtn sm" onclick="document.getElementById('menuSet').style.display='none'">Close</button></div>
+<div id="how" class="panel"><h3 style="margin-top:0">How to play</h3>
+  <p>Two teams of five. Destroy the enemy <b>Heart Shrine</b> (nexus) in their base. To reach it, break the gate towers in a lane, then that lane's tower by the seal stone, the <b>seal stone</b> (inhibitor), and the two shrine towers.</p>
+  <table>
+    <tr><td>Right-click</td><td>Move, or attack the enemy under the cursor</td></tr><tr><td>A then left-click</td><td>Attack-move (hits the nearest enemy on the way)</td></tr><tr><td>S</td><td>Stop</td></tr>
+    <tr><td>Q W E R</td><td>Abilities. Hold to aim (range and shape shown), release to cast. R is the ultimate (from level 6)</td></tr><tr><td>Ctrl + Q/W/E/R</td><td>Spend a skill point (or click the + above the icon)</td></tr>
+    <tr><td>D / F</td><td>Spells: Flash, Mend, Ember, Smite, Haste, Barrier</td></tr><tr><td>1 - 6</td><td>Use item actives (potion, Spirit Mirror, Lotus Censer, Gale Fan)</td></tr><tr><td>T</td><td>Place a ward (vision, sees into brush)</td></tr>
+    <tr><td>B</td><td>Recall to your fountain (8 s, cancelled by damage or moving)</td></tr><tr><td>P</td><td>Shop (at your fountain or while dead)</td></tr><tr><td>Tab</td><td>Scoreboard</td></tr>
+    <tr><td>Space (hold) / Y</td><td>Center camera on your champion / lock it</td></tr><tr><td>Mouse at edges, arrows</td><td>Move the camera. Mouse wheel zooms</td></tr><tr><td>Minimap</td><td>Left-click moves the camera, right-click moves your champion</td></tr><tr><td>Esc</td><td>Menu (pauses offline)</td></tr>
+  </table>
+  <p>Last-hit minions for gold (bars get a white outline when one hit kills). Towers shoot minions first, but switch to you if you hit an enemy champion under them. Brush hides you unless an enemy is in the same brush or a ward sees it. Jungle camps give gold and XP; the Azure Kodama and Crimson Oni give buffs, Mizuchi (from 5:00) and Orochi (from 20:00) buff your whole team.</p>
+  <button class="pbtn sm" id="howClose">Close</button></div>
+<div id="select" class="screen"><div id="selBody"></div></div>
+<div id="mp" class="screen"><div class="panel"><h2 style="margin-top:0">Multiplayer</h2><div id="mpBody"></div><br><button class="pbtn sm" id="mpBack">Back to menu</button></div></div>
+<div id="hud">
+  <div id="top"><span id="topKills"></span><span id="topMe"></span><span id="topTime"></span><span id="topFps" class="dim"></span></div>
+  <div id="killfeed"></div><div id="announce"></div><div id="toast"></div><div id="deathBox"></div><div id="hudBuffs"></div><div id="specBar"></div>
+  <div id="bottom">
+    <div id="port"><div id="xpBar"><i id="xpFill"></i></div><div id="hudPortrait"></div><div id="hudLvl">1</div></div>
+    <div id="mid"><div id="hudAbils"></div><div id="bars"><div class="bar"><i id="hpFill"></i><span id="hpTxt"></span></div><div class="bar" id="mpBar"><i id="mpFill"></i><span id="mpTxt"></span></div></div></div>
+    <div id="hudSums"></div>
+    <div id="right"><div id="hudItems"></div><div style="display:flex;gap:10px;align-items:center"><span id="hudGold">0</span></div><div id="hudStats"></div></div>
+  </div>
+  <canvas id="minimap" width="230" height="230"></canvas>
+  <div id="score"></div>
+  <div id="shop" class="panel"><div id="shopBody"></div></div>
+  <div id="pause" class="panel"><h3 style="margin-top:0">Menu</h3><div id="pauseSet"></div><div class="btns"><button class="pbtn" id="pResume">Resume</button><button class="pbtn" id="pSurrender">Surrender</button><button class="pbtn" id="pQuit">Quit to menu</button></div></div>
+</div>
+<div id="end" class="screen"><div class="panel"><div id="endBody"></div><div class="btns" style="justify-content:center"><button class="pbtn" id="endAgain">Play again</button><button class="pbtn" id="endMenu">Main menu</button></div></div></div>
+<div id="tip"></div><div id="verTag"></div>
+<script>
+setTimeout(function () {
+  if ((window.THREE && document.querySelector("canvas#c")) || document.getElementById("nogl")) return;
+  var m = document.createElement("div"); m.className = "nogl"; m.textContent = "Couldn't load the 3D engine. Check your connection and reload."; document.body.appendChild(m);
+}, 5000);
+</script>
+<script>
+(function () { var w = console.warn; window.__restoreWarn = function () { console.warn = w; }; console.warn = function () { var m = arguments[0]; if (typeof m === "string" && m.indexOf("build/three") !== -1) return; return w.apply(console, arguments); }; })();
+</script>
+<script src="https://unpkg.com/three@0.159.0/build/three.min.js" onerror="window.__restoreWarn()"></script>
+<script>window.__restoreWarn();</script>
+<script src="audio.js"></script>
+<script src="net.js"></script>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="sim.js"></script>
+<script src="ai.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+<script src="netgame.js"></script>
+<script>if (window.THREE) boot();</script>
+</body></html>

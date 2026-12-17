@@ -1,0 +1,31 @@
+name: Attach site zip to release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the site zip to (e.g. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  upload-site-zip:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - name: Zip the site files
+        run: |
+          ZIP="${{ github.event.repository.name }}-site-${TAG}.zip"
+          zip -r "$ZIP" . -x '.git/*' '.github/*' '*.zip'
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+      - name: Upload the zip to the release
+        run: gh release upload "${{ github.event.release.tag_name || inputs.tag }}" "$ZIP" --clobber --repo "${{ github.repository }}"
