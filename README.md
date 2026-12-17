@@ -1,6 +1,6 @@
 # Higanbana Gates
 
-**Play it online: https://nexus-ygk.github.io/higanbana-gates/** (once GitHub Pages is turned on for this repo)
+**Play it online: https://nexus-ygk.github.io/Higabana-GAtes/** (once GitHub Pages is turned on for this repo)
 
 Higanbana Gates: a 5v5 browser MOBA by w8eyzzz. Three lanes, a river and jungle, gate towers, seal stones and a Heart Shrine to destroy. Seven original champions, bots on Easy, Normal or Hard, and peer-to-peer online play with friends.
 
@@ -8,7 +8,7 @@ All champions, names, items, art and sound in this game are original. It plays l
 
 ## Play / download
 - **Online:** open the link above in Chrome, Edge or Firefox (needs WebGL).
-- **Offline copy:** go to [Releases](https://github.com/nexus-ygk/higanbana-gates/releases), download **higanbana-gates-site-vX.Y.Z.zip** (or Source code zip) from the latest release, unzip it and serve the folder (for example `python3 -m http.server`, then open http://localhost:8000). The first load needs internet once for three.js from unpkg.
+- **Offline copy:** go to [Releases](https://github.com/nexus-ygk/Higabana-GAtes/releases), download **higanbana-gates-site-vX.Y.Z.zip** (or Source code zip) from the latest release, unzip it and serve the folder (for example `python3 -m http.server`, then open http://localhost:8000). The first load needs internet once for three.js from unpkg.
 
 Plain static files: `index.html`, `audio.js`, `net.js`, `data.js`, `map.js`, `sim.js`, `ai.js`, `models.js`, `game.js`, `netgame.js` (three.js r159 from unpkg, no build step; PeerJS 1.5.4 from unpkg is loaded only when you go online). All art and sound are procedural: code-built models, canvas textures and icons, WebAudio synthesis. There are no image or audio files. Changes per version are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -71,7 +71,7 @@ About 27 items: basic items, boots and components, and completed items with atta
 
 ## Multiplayer (peer-to-peer)
 1. Main menu > **Multiplayer**. Type your name.
-2. **Host a game.** You get a room code and an invite link (`https://nexus-ygk.github.io/higanbana-gates/?join=CODE`).
+2. **Host a game.** You get a room code and an invite link (`https://nexus-ygk.github.io/Higabana-GAtes/?join=CODE`).
 3. Friends open the link (it connects on its own) or type the code and press **Join**.
 4. Everyone picks a team and a champion. The host picks bot difficulty and presses **Start match**. Bots fill the empty slots (10 players max, 5 per team).
 - The host's browser runs the match and sends each player what their team can see about 15 times a second. Your commands go to the host, so there is a small delay equal to your ping.
